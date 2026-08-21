@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JD Agent</title>
+<style>
+  :root {
+    --ink: #1c1d21;
+    --paper: #f7f5f0;
+    --charcoal: #16171b;
+    --accent: #2f7d78;
+    --muted: #55575e;
+    --line: #d8d4c9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.65;
+  }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; line-height: 1.2; }
+  section { max-width: 900px; margin: 0 auto; padding: 64px 28px; }
+  .hero {
+    background: var(--charcoal);
+    color: #f2f0ea;
+    max-width: none;
+    padding: 88px 28px 64px;
+  }
+  .hero-inner { max-width: 900px; margin: 0 auto; }
+  .hero h1 { font-size: 3.2rem; margin: 0 0 12px; letter-spacing: -0.5px; }
+  .hero .tagline { font-size: 1.25rem; color: #cfd3cf; max-width: 640px; margin: 0 0 40px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 40px; }
+  .stat .num { font-family: Georgia, serif; font-size: 2.4rem; color: var(--accent); display: block; }
+  .stat .label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.5px; color: #a9ada9; }
+  h2 { font-size: 1.9rem; margin: 0 0 8px; }
+  .eyebrow { text-transform: uppercase; letter-spacing: 2px; font-size: 0.75rem; color: var(--accent); font-family: -apple-system, "Segoe UI", sans-serif; font-weight: 600; margin-bottom: 6px; }
+  section p { color: var(--ink); max-width: 680px; }
+  .alt { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+  /* Flow diagram */
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; margin-top: 24px; }
+  .node {
+    background: #fff; border: 1px solid var(--line); border-radius: 6px;
+    padding: 12px 14px; font-size: 0.82rem; font-family: "SFMono-Regular", Consolas, monospace;
+    display: flex; align-items: center; text-align: center; flex: 1 1 auto; min-width: 130px;
+  }
+  .node.io { background: #edeae3; font-family: -apple-system, sans-serif; font-weight: 600; }
+  .node.gate {
+    background: #10312f; color: #eafffb; border-color: var(--accent);
+    font-family: -apple-system, sans-serif; font-weight: 600; box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  .arrow { display: flex; align-items: center; color: var(--accent); font-size: 1.1rem; padding: 0 8px; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 0.95rem; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-family: -apple-system, sans-serif; text-transform: uppercase; letter-spacing: 1px; font-size: 0.72rem; color: var(--muted); }
+  td code { font-family: "SFMono-Regular", Consolas, monospace; font-size: 0.86rem; }
+  .tag { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+  .tag.llm { background: #f3e3c9; color: #7a5410; }
+  .tag.pure { background: #d9ebe9; color: #1f5a56; }
+
+  ul.guards { list-style: none; padding: 0; max-width: 720px; }
+  ul.guards li { padding: 12px 0 12px 26px; border-bottom: 1px solid var(--line); position: relative; }
+  ul.guards li::before { content: "\2713"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+
+  pre.jd {
+    background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    padding: 20px 22px; border-radius: 4px; overflow-x: auto;
+    font-family: "SFMono-Regular", Consolas, monospace; font-size: 0.82rem; line-height: 1.55; color: #23252b;
+    white-space: pre-wrap;
+  }
+  ol.questions { padding-left: 20px; max-width: 720px; }
+  ol.questions li { margin-bottom: 12px; }
+  .excerpt-note { font-size: 0.8rem; color: var(--muted); font-style: italic; }
+
+  .badges { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
+  .badge { display: flex; align-items: center; gap: 16px; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px; }
+  .badge .pass { background: var(--accent); color: #fff; font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; padding: 4px 10px; border-radius: 4px; }
+  .badge .name { font-weight: 600; }
+  .badge .desc { color: var(--muted); font-size: 0.9rem; }
+
+  footer { background: var(--charcoal); color: #c9cdc9; max-width: none; }
+  footer .foot-inner { max-width: 900px; margin: 0 auto; padding: 48px 28px; }
+  footer strong { color: #f2f0ea; }
+  .refs { font-family: "SFMono-Regular", Consolas, monospace; font-size: 0.85rem; color: #9fb6b3; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <h1>JD Agent</h1>
+    <p class="tagline">Drafts role- and team-tailored job descriptions from historical accepted JDs and team style memory, generates screening questions, and gates publishing behind explicit human approval.</p>
+    <div class="stats">
+      <div class="stat"><span class="num">5</span><span class="label">Tools</span></div>
+      <div class="stat"><span class="num">3</span><span class="label">Golden Evals</span></div>
+      <div class="stat"><span class="num">1</span><span class="label">Human Approval Gate</span></div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="eyebrow">The Problem</div>
+  <h2>Consistent JDs, without the blank page</h2>
+  <p>Hiring managers and recruiters routinely spend one to two hours writing each job description from scratch, and the results drift in tone, structure, and quality from one team to the next. The JD Agent gives them an on-voice first draft grounded in previously accepted JDs and each team's documented writing rules — so the starting point is consistent, fast, and reviewable.</p>
+</section>
+
+<section class="alt">
+  <div class="eyebrow">Architecture</div>
+  <h2>The pipeline</h2>
+  <p>A fixed, sequential flow. Retrieval feeds drafting, drafting feeds screening questions, and nothing is published until a human approves at the checkpoint.</p>
+  <div class="flow">
+    <div class="node io">Role&nbsp;+&nbsp;Team Input</div>
+    <div class="arrow">&rarr;</div>
+    <div class="node">retrieve_historical_jds</div>
+    <div class="arrow">&rarr;</div>
+    <div class="node">retrieve_team_style</div>
+    <div class="arrow">&rarr;</div>
+    <div class="node">draft_jd</div>
+    <div class="arrow">&rarr;</div>
+    <div class="node">generate_screening_questions</div>
+    <div class="arrow">&rarr;</div>
+    <div class="node gate">Human Approval Gate</div>
+    <div class="arrow">&rarr;</div>
+    <div class="node">post_to_careers_site</div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Tools</div>
+  <h2>Five tools, one LLM boundary</h2>
+  <table>
+    <thead><tr><th>Tool</th><th>Purpose</th><th>Type</th></tr></thead>
+    <tbody>
+      <tr><td><code>retrieve_historical_jds</code></td><td>Fetches the top-k relevant historical JDs for a role and team from the local Chroma store, preferring team-tagged matches.</td><td><span class="tag pure">Pure retrieval</span></td></tr>
+      <tr><td><code>retrieve_team_style</code></td><td>Loads a team's tone, banned phrases, required sections, word count, and special rules from JSON.</td><td><span class="tag pure">Pure logic</span></td></tr>
+      <tr><td><code>draft_jd</code></td><td>Drafts the markdown JD, constrained by team style and informed by (not copied from) the retrieved JDs.</td><td><span class="tag llm">LLM call</span></td></tr>
+      <tr><td><code>generate_screening_questions</code></td><td>Produces role-specific screening questions grounded in the drafted JD's requirements.</td><td><span class="tag llm">LLM call</span></td></tr>
+      <tr><td><code>post_to_careers_site</code></td><td>Approval-protected publishing stub; refuses to post unless a human approved.</td><td><span class="tag pure">Pure logic</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="alt">
+  <div class="eyebrow">Guardrails</div>
+  <h2>What the code enforces</h2>
+  <ul class="guards">
+    <li><strong>No posting without human approval.</strong> <code>post_to_careers_site</code> raises a <code>RuntimeError</code> unless <code>approved=True</code>, which the orchestrator only passes on a <code>y</code> answer.</li>
+    <li><strong>Team voice is injected into the prompt.</strong> The team's tone, banned phrases, required sections, word count, and special rules are added to the drafting system prompt to steer output.</li>
+    <li><strong>Anti-fabrication instruction.</strong> The drafting prompt forbids inventing company facts, benefits, salary numbers, or perks not present in the style memory or retrieved JDs.</li>
+    <li><strong>Safe fallback for unknown teams.</strong> An unrecognized team logs a warning and returns a default style instead of crashing — without inventing team-specific rules.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="eyebrow">Live Example</div>
+  <h2>Senior Backend Engineer &middot; Platform</h2>
+  <p class="excerpt-note">Actual drafted output from a real run (excerpt: About the Role + Responsibilities).</p>
+  <pre class="jd"># Senior Backend Engineer, Platform
+
+## About the Role
+The Platform team seeks a Senior Backend Engineer to build core services
+that provide reliable infrastructure for multiple product groups. You will
+focus on APIs and operational tooling that form the backbone for our internal
+and customer-facing systems. This position emphasizes practical system design
+and thoughtful iterations to improve the developer experience for a technical
+audience.
+
+## Responsibilities
+- Design, implement, and operate backend services using Python and cloud-native tools.
+- Author and maintain API contracts, data models, and integrations that prioritize backward compatibility.
+- Strengthen service reliability through instrumentation, alerting, and documentation.
+- Participate in an on-call rotation, updating runbooks and processes to streamline support.
+- Review code and system designs with attention to context and practical tradeoffs.
+- Coordinate with product and infrastructure teams to align platform work with business priorities.
+&nbsp;&nbsp;(excerpt)</pre>
+  <h3 style="margin-top:32px;">Generated screening questions</h3>
+  <ol class="questions">
+    <li>Describe a backend service you have designed and operated in Python within a cloud-native environment; how did you ensure reliability and maintainability over time?</li>
+    <li>How have you handled API contract changes to maintain backward compatibility while iterating on core platform services?</li>
+    <li>Give an example of how you have instrumented backend services for observability and created useful runbooks or documentation to support on-call operations.</li>
+    <li>Can you walk us through a situation where you collaborated across product and infrastructure teams to define service boundaries and align projects with overarching business goals?</li>
+    <li>What practical tradeoffs have you encountered when reviewing backend system designs, particularly related to distributed systems or multi-tenant SaaS platforms?</li>
+  </ol>
+</section>
+
+<section class="alt">
+  <div class="eyebrow">Eval Results</div>
+  <h2>Three golden scenarios</h2>
+  <div class="badges">
+    <div class="badge"><span class="pass">PASS</span><span class="name">Backend Engineer / Platform</span><span class="desc">— validates the approve path posts with all required sections and an on-call mention</span></div>
+    <div class="badge"><span class="pass">PASS</span><span class="name">Sales Manager / Sales</span><span class="desc">— tests the reject path never posts and OTE is present</span></div>
+    <div class="badge"><span class="pass">PASS</span><span class="name">Ambiguous Role / unknown team</span><span class="desc">— confirms graceful degradation on an unrecognized team</span></div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-inner">
+    <h2 style="color:#f2f0ea;margin-top:0;">Further reading</h2>
+    <p class="refs">AGENT.md &mdash; full architecture, tool contracts, and guardrails<br>
+    AGENT_TRACE.md &mdash; one complete real execution, step by step<br>
+    README.md &mdash; setup and run instructions</p>
+    <p style="margin-top:24px;"><strong>Tech stack:</strong> Python &middot; ChromaDB (local vector store) &middot; Azure OpenAI (via the openai SDK)</p>
+  </div>
+</footer>
+
+</body>
+</html>

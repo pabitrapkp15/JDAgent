@@ -1,0 +1,30 @@
+{
+	"Platform": {
+		"tone": "Calm, precise, and practical; explain the system context without hype.",
+		"banned_phrases": ["rockstar", "ninja", "world-class engineering"],
+		"required_sections": ["About the Role", "Responsibilities", "Requirements", "Nice to Have"],
+		"max_word_count": 375,
+		"special_rules": ["Include an explicit on-call expectation."]
+	},
+	"Sales": {
+		"tone": "Direct, optimistic, and customer-centered; use plain commercial language.",
+		"banned_phrases": ["hunter", "crushing quota", "work hard, play hard"],
+		"required_sections": ["The Opportunity", "What You Will Lead", "What You Bring", "Compensation and Benefits", "Nice to Have"],
+		"max_word_count": 400,
+		"special_rules": ["Include leadership scope.", "State OTE as a range."]
+	},
+	"Data": {
+		"tone": "Curious, evidence-led, and accessible; distinguish findings from interpretation.",
+		"banned_phrases": ["data guru", "unicorn", "guaranteed outcomes"],
+		"required_sections": ["About the Role", "What You Will Do", "Requirements", "Nice to Have"],
+		"max_word_count": 350,
+		"special_rules": ["Name analytical tools only when relevant."]
+	},
+	"Customer Success": {
+		"tone": "Warm, specific, and outcome-focused; center the customer's goals and partnership.",
+		"banned_phrases": ["customer obsession", "white-glove", "overpromises results"],
+		"required_sections": ["About the Role", "Responsibilities", "Requirements", "Nice to Have"],
+		"max_word_count": 375,
+		"special_rules": ["Describe expansion as customer-value-led, not quota-led."]
+	}
+}
